@@ -9,7 +9,7 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets/LensLink.ico</ApplicationIcon>
     <AssemblyName>LensLink</AssemblyName>
-    <Version>2.0.2</Version>
+    <Version>2.0.3</Version>
     <SelfContained>true</SelfContained>
     <RuntimeFrameworkVersion>10.0.7</RuntimeFrameworkVersion>
   </PropertyGroup>

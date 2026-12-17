@@ -1,5 +1,11 @@
 # LensLink v2
 
+## 2.0.3
+
+- Windows finds phones automatically on the local network. **Scan** refreshes the list immediately, and **Use IP** is still available.
+- Added Windows tooltips, including when to install or repair the virtual camera. **Connect** is green and **Disconnect** is red.
+- **Settings → Check for updates** on Windows and **Settings → Updates** on Android check GitHub for the latest release and open the downloads in your browser.
+
 ## 2.0.2
 
 - Refreshed the Android and Windows layouts. Windows follows the system theme, including the Monitor menu and camera settings, and has a LensLink app icon.

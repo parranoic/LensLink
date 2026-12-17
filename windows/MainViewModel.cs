@@ -24,6 +24,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
     private readonly Dispatcher dispatcher;
     private readonly Settings settings = Settings.Read();
     private readonly CancellationTokenSource lifetime = new();
+    private readonly SemaphoreSlim scanRequested = new(0, 1);
     private readonly Dictionary<IPAddress, long> seen = new();
     private CancellationTokenSource? connection;
     private Task? connectionTask;
@@ -38,6 +39,7 @@ internal sealed class MainViewModel : INotifyPropertyChanged
     private bool connected;
     private bool working;
     private bool hasVideo;
+    private Phone? selectedPhone;
     private string information = "";
     private string resolution = "—";
     private string fps = "—";
@@ -71,14 +73,28 @@ internal sealed class MainViewModel : INotifyPropertyChanged
     public event PropertyChangedEventHandler? PropertyChanged;
     public ObservableCollection<Phone> Phones { get; } = new();
     public string AddressEntry { get; set; }
-    public Phone? SelectedPhone { get; set; }
+    public Phone? SelectedPhone
+    {
+        get => selectedPhone;
+        set { if (Set(ref selectedPhone, value)) Change(nameof(CanConnectSelected)); }
+    }
     public string State { get => state; private set => Set(ref state, value); }
     public string DeviceName { get => deviceName; private set => Set(ref deviceName, value); }
     public string DeviceAddress { get => deviceAddress; private set => Set(ref deviceAddress, value); }
     public bool Connected { get => connected; private set => Set(ref connected, value); }
-    public bool Working { get => working; private set { Set(ref working, value); Change(nameof(LinkAction)); } }
+    public bool Working
+    {
+        get => working;
+        private set
+        {
+            if (!Set(ref working, value)) return;
+            Change(nameof(LinkAction));
+            Change(nameof(CanConnectSelected));
+        }
+    }
     public bool HasVideo { get => hasVideo; private set => Set(ref hasVideo, value); }
     public string LinkAction => Working ? "Disconnect" : "Connect";
+    public bool CanConnectSelected => Working || SelectedPhone is not null;
     public string Information { get => information; private set => Set(ref information, value); }
     public string Resolution { get => resolution; private set => Set(ref resolution, value); }
     public string Fps { get => fps; private set => Set(ref fps, value); }
@@ -98,11 +114,12 @@ internal sealed class MainViewModel : INotifyPropertyChanged
     internal string RemoteStatus { get => remoteStatus; private set => Set(ref remoteStatus,value); }
     public string DroppedFrames { get => droppedFrames; private set => Set(ref droppedFrames,value); }
 
-    private void Set<T>(ref T field, T value, [CallerMemberName] string? name = null)
+    private bool Set<T>(ref T field, T value, [CallerMemberName] string? name = null)
     {
-        if (EqualityComparer<T>.Default.Equals(field, value)) return;
+        if (EqualityComparer<T>.Default.Equals(field, value)) return false;
         field = value;
         Change(name);
+        return true;
     }
 
     private void Change([CallerMemberName] string? name = null) => PropertyChanged?.Invoke(this, new(name));
@@ -119,7 +136,8 @@ internal sealed class MainViewModel : INotifyPropertyChanged
         {
             try
             {
-                await Discovery.Scan(phone => dispatcher.InvokeAsync(() => Discovered(phone)), lifetime.Token);
+                await Discovery.Scan(phone => dispatcher.InvokeAsync(() => Discovered(phone)),
+                    scanRequested, lifetime.Token);
             }
             catch (OperationCanceledException) { return; }
             catch (Exception ex) when (ex is SocketException or NetworkInformationException or IOException)
@@ -130,6 +148,11 @@ internal sealed class MainViewModel : INotifyPropertyChanged
         }
     }
 
+    internal void ScanNow()
+    {
+        if (!closing && scanRequested.CurrentCount == 0) scanRequested.Release();
+    }
+
     private void Discovered(Phone phone)
     {
         if (closing) return;
@@ -138,7 +161,6 @@ internal sealed class MainViewModel : INotifyPropertyChanged
         {
             Phones.Add(phone);
             SelectedPhone ??= phone;
-            Change(nameof(SelectedPhone));
         }
     }
 
@@ -192,7 +214,9 @@ internal sealed class MainViewModel : INotifyPropertyChanged
         {
             Phones.Remove(phone);
             seen.Remove(phone.Address);
+            if (Equals(SelectedPhone, phone)) SelectedPhone = null;
         }
+        SelectedPhone ??= Phones.FirstOrDefault();
     }
 
     internal void Connect(bool useAddress = false)

@@ -3,12 +3,14 @@ package org.lenslink.camera
 import android.Manifest
 import android.app.Activity
 import android.app.AlertDialog
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.Matrix
 import android.graphics.SurfaceTexture
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -225,11 +227,51 @@ class MainActivity : Activity(), TextureView.SurfaceTextureListener {
             .setMultiChoiceItems(arrayOf("Remember last camera", "Automatically reconnect", "Black screen on connection"),
                 enabled) { _, i, selected -> prefs.edit().putBoolean(keys[i], selected).apply() }
             .setNeutralButton("Paired computers") { _, _ -> paired() }
-            .setNegativeButton("About") { _, _ ->
-                val version = packageManager.getPackageInfo(packageName, 0).versionName
-                AlertDialog.Builder(this).setTitle("LensLink").setMessage("Version $version\nLocal Wi-Fi webcam for Windows.")
-                    .setPositiveButton("OK", null).show()
-            }.setPositiveButton("Done", null).show()
+            .setNegativeButton("Updates") { _, _ -> showUpdates() }
+            .setPositiveButton("Done", null).show()
+    }
+
+    private fun showUpdates() {
+        val installedName = packageManager.getPackageInfo(packageName, 0).versionName.orEmpty()
+        val installed = ReleaseVersion.parse(installedName)
+        val dialog = AlertDialog.Builder(this).setTitle("LensLink updates")
+            .setMessage("Android version $installedName. Checking GitHub…")
+            .setNeutralButton("GitHub releases") { _, _ -> openReleaseLink(ReleaseUpdates.releasesPage) }
+            .setNegativeButton("Close", null)
+            .setPositiveButton("Download APK", null).show()
+        val download = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+        download.isEnabled = false
+        Thread({
+            val release = try { ReleaseUpdates.check() }
+            catch (_: java.io.IOException) { null }
+            catch (_: org.json.JSONException) { null }
+            handler.post {
+                if (!dialog.isShowing || isFinishing || isDestroyed) return@post
+                if (release == null) {
+                    dialog.setMessage("Could not check GitHub. Try again or open the releases page.")
+                    return@post
+                }
+                dialog.setMessage(when {
+                    installed == null -> "Latest GitHub release is ${release.version}."
+                    release.version > installed -> "Update available. You have $installed. GitHub has ${release.version}."
+                    release.version == installed -> "LensLink is up to date at $installed."
+                    else -> "Your build $installed is newer than GitHub release ${release.version}."
+                })
+                if (release.apk != null && (installed == null || release.version >= installed)) {
+                    download.isEnabled = true
+                    download.setOnClickListener { openReleaseLink(release.apk) }
+                }
+            }
+        }, "LensLink update check").start()
+    }
+
+    private fun openReleaseLink(address: String) {
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(address)))
+        } catch (_: ActivityNotFoundException) {
+            android.widget.Toast.makeText(this, "Open github.com/parranoic/LensLink/releases in a browser.",
+                android.widget.Toast.LENGTH_LONG).show()
+        }
     }
 
     private fun paired() {

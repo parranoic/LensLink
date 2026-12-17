@@ -107,6 +107,11 @@ public partial class MainWindow : Window
     }
 
     private void ConnectSelected(object sender, RoutedEventArgs args) => model.Connect();
+    private void ScanPhones(object sender, RoutedEventArgs args) => model.ScanNow();
+    private void ConnectDiscovered(object sender, MouseButtonEventArgs args)
+    {
+        if (!model.Working && model.SelectedPhone is not null) model.Connect();
+    }
     private void ConnectAddress(object sender, RoutedEventArgs args) => model.Connect(useAddress: true);
     private void IpKey(object sender, KeyEventArgs args) { if (args.Key == Key.Enter) model.Connect(useAddress: true); }
     private async void SwitchCamera(object sender, RoutedEventArgs args) => await model.Control(2);
@@ -201,9 +206,12 @@ public partial class MainWindow : Window
     {
         var settings = model.Preferences;
         var body = new StackPanel { Margin = new Thickness(22) };
-        var reconnect = new CheckBox { Content = "Automatically reconnect", IsChecked = settings.Reconnect };
-        var startupConnect = new CheckBox { Content = "Connect to the last phone at startup", IsChecked = settings.ConnectOnStartup };
-        var software = new CheckBox { Content = "Use software decoder on the next connection", IsChecked = settings.SoftwareDecoder };
+        var reconnect = new CheckBox { Content = "Automatically reconnect", IsChecked = settings.Reconnect,
+            ToolTip = "Try to reconnect if the phone's stream drops." };
+        var startupConnect = new CheckBox { Content = "Connect to the last phone at startup", IsChecked = settings.ConnectOnStartup,
+            ToolTip = "Try the last saved phone when LensLink opens. Start streaming on the phone first." };
+        var software = new CheckBox { Content = "Use software decoder on the next connection", IsChecked = settings.SoftwareDecoder,
+            ToolTip = "Decode video on the CPU on the next connection. Try it if the video stutters or flickers." };
         const string startupPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
         bool starts;
         using (var startupKey = Registry.CurrentUser.OpenSubKey(startupPath))
@@ -213,16 +221,22 @@ public partial class MainWindow : Window
         body.Children.Add(startupConnect);
         body.Children.Add(startup);
         body.Children.Add(software);
-        var forget = new Button { Content = "Forget the last phone", IsEnabled = settings.LastPeer != null, Margin = new Thickness(0, 10, 0, 0) };
-        var remove = new Button { Content = "Uninstall virtual camera", Margin = new Thickness(0, 6, 0, 0) };
+        var forget = new Button { Content = "Forget the last phone", IsEnabled = settings.LastPeer != null, Margin = new Thickness(0, 10, 0, 0),
+            ToolTip = "Remove the saved pairing from this PC. Pair again on the next connection." };
+        var remove = new Button { Content = "Uninstall virtual camera", Margin = new Thickness(0, 6, 0, 0),
+            ToolTip = "Remove LensLink Camera from Windows. This requires administrator approval." };
+        var updates = new Button { Content = "Check for updates", Margin = new Thickness(0, 6, 0, 0),
+            ToolTip = "Check GitHub for the latest Windows and Android downloads." };
         var done = new Button { Content = "Save settings", IsDefault = true, Margin = new Thickness(0, 12, 0, 0) };
         done.Style = (Style)FindResource("PrimaryButton");
         body.Children.Add(forget);
         body.Children.Add(remove);
+        body.Children.Add(updates);
         body.Children.Add(done);
         var dialog = Dialog("LensLink settings", body);
         forget.Click += (_, _) => { model.Forget(); forget.IsEnabled = false; };
         remove.Click += async (_, _) => { dialog.Close(); await model.SetupCamera(true); };
+        updates.Click += (_, _) => ShowUpdates(dialog);
         done.Click += (_, _) =>
         {
             try
@@ -242,6 +256,69 @@ public partial class MainWindow : Window
             catch (Exception ex) when (ex is UnauthorizedAccessException or System.IO.IOException)
             {
                 MessageBox.Show(dialog, ex.Message, "LensLink settings", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        };
+        dialog.ShowDialog();
+    }
+
+    private void ShowUpdates(Window owner)
+    {
+        var installed = new Version(typeof(MainWindow).Assembly.GetName().Version!.ToString(3));
+        var body = new StackPanel { Margin = new Thickness(22) };
+        var status = new TextBlock { Text = $"Windows version {installed}. Checking GitHub…", TextWrapping = TextWrapping.Wrap };
+        var dialog = Dialog("LensLink updates", body);
+        dialog.Owner = owner;
+        using var stop = new CancellationTokenSource();
+
+        Button DownloadButton(string label, Uri? address)
+        {
+            var button = new Button { Content = label, Margin = new Thickness(0, 8, 0, 0), IsEnabled = address is not null };
+            if (address is not null) button.Click += (_, _) => OpenReleaseLink(address);
+            return button;
+        }
+
+        void OpenReleaseLink(Uri address)
+        {
+            try
+            {
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(address.AbsoluteUri)
+                    { UseShellExecute = true })?.Dispose();
+            }
+            catch (Exception ex) when (ex is Win32Exception or InvalidOperationException)
+            {
+                status.Text = "Could not open your browser. Visit github.com/parranoic/LensLink/releases.";
+            }
+        }
+
+        body.Children.Add(status);
+        var downloads = new StackPanel();
+        body.Children.Add(downloads);
+        body.Children.Add(DownloadButton("Open GitHub releases", ReleaseUpdates.ReleasesPage));
+        var close = new Button { Content = "Close", IsCancel = true, Margin = new Thickness(0, 12, 0, 0) };
+        body.Children.Add(close);
+        dialog.Closed += (_, _) => stop.Cancel();
+        dialog.Loaded += async (_, _) =>
+        {
+            try
+            {
+                var release = await ReleaseUpdates.CheckAsync(stop.Token);
+                if (stop.IsCancellationRequested) return;
+                status.Text = release.Version.CompareTo(installed) switch
+                {
+                    > 0 => $"Windows update available. You have {installed}. GitHub has {release.Version}.",
+                    0 => $"Windows is up to date at {installed}.",
+                    _ => $"Your Windows build {installed} is newer than GitHub release {release.Version}."
+                };
+                if (release.WindowsZip is { } zip && release.Version >= installed)
+                    downloads.Children.Add(DownloadButton("Download Windows ZIP", zip));
+                if (release.AndroidApk is { } apk)
+                    downloads.Children.Add(DownloadButton("Download Android APK", apk));
+            }
+            catch (Exception ex) when (ex is System.Net.Http.HttpRequestException or
+                System.Text.Json.JsonException or System.IO.IOException or OperationCanceledException)
+            {
+                if (!stop.IsCancellationRequested)
+                    status.Text = $"Windows version {installed}. Could not check GitHub. Try again or open the releases page.";
             }
         };
         dialog.ShowDialog();

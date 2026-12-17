@@ -48,7 +48,7 @@ internal static class Discovery
                  b[0] is > 0 and < 224 && b[0] != 127 && b[3] != 255;
          });
 
-    internal static async Task Scan(Action<Phone> found, CancellationToken stop)
+    internal static async Task Scan(Action<Phone> found, SemaphoreSlim scanRequested, CancellationToken stop)
     {
         using var udp = new UdpClient(AddressFamily.InterNetwork) { EnableBroadcast = true };
         udp.Client.Bind(new IPEndPoint(IPAddress.Any, 0));
@@ -80,7 +80,7 @@ internal static class Discovery
                     try { await udp.SendAsync(query.AsMemory(), new IPEndPoint(new IPAddress(address), DiscoveryPort), stop).ConfigureAwait(false); }
                     catch (SocketException) { }
                 }
-                await Task.Delay(TimeSpan.FromSeconds(2), stop).ConfigureAwait(false);
+                await scanRequested.WaitAsync(TimeSpan.FromSeconds(2), stop).ConfigureAwait(false);
             }
         }
         finally
