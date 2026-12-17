@@ -1,0 +1,3 @@
+#pragma once
+#define LL_MF_SOURCE_ID L"{F0DB6C14-8FE1-4D0F-B6DF-60117B01C7A4}"
+#define LL_MF_FRIENDLY_NAME L"LensLink Camera"

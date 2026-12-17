@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets/LensLink.ico</ApplicationIcon>
+    <AssemblyName>LensLink</AssemblyName>
+    <Version>2.0.2</Version>
+    <SelfContained>true</SelfContained>
+    <RuntimeFrameworkVersion>10.0.7</RuntimeFrameworkVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <Resource Include="Assets/LensLink.ico" />
+  </ItemGroup>
+</Project>

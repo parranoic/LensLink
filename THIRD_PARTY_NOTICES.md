@@ -1,0 +1,11 @@
+# Third-party notices
+
+- OBS Studio 32.0.4 provides the DirectShow camera and NV12 scaling and queue code, with LensLink modifications. The GPL version 2 text and upstream copyright notices accompany the corresponding source in the source ZIP. The frame queue and scaler also build into LensLinkVideo and the Windows 11 media source. [OBS Studio source](https://github.com/obsproject/obs-studio/tree/32.0.4)
+- libdshowcapture revision `8878638324393815512f802640b0d5ce940161f1` provides the DirectShow filter foundation under LGPL 2.1 or later. The source subset built into the filter, its license, and the build scripts are included in the source ZIP. [libdshowcapture source](https://github.com/obsproject/libdshowcapture/tree/8878638324393815512f802640b0d5ce940161f1)
+- Microsoft’s Windows-Camera sample informs the Media Foundation source implementation. Its MIT terms are in `virtual-camera/microsoft-camera-license.txt`. [Windows-Camera sample](https://github.com/microsoft/Windows-Camera/tree/master/Samples/VirtualCamera)
+- The self-contained Windows distribution uses .NET 10.0.7 and WPF. .NET and WPF use the MIT license. The redistributed runtime’s individual notices are included in `licenses/`. [Microsoft .NET licensing](https://github.com/dotnet/runtime/blob/v10.0.7/LICENSE.TXT) [WPF licensing](https://github.com/dotnet/wpf/blob/v10.0.7/LICENSE.TXT)
+- Kotlin’s standard library is bundled with the Android APK under Apache License 2.0. Gradle 9.6.0 and Android Gradle Plugin 9.3.1 are development tools. The source archive includes the Apache-licensed Gradle wrapper. [Kotlin licensing](https://github.com/JetBrains/kotlin/blob/master/license/LICENSE.txt) [Gradle licensing](https://github.com/gradle/gradle/blob/master/LICENSE)
+- AndroidX Core 1.13.1 and Jetpack WindowManager 1.4.0, including its Java adapter, provide fold and window handling. They are distributed under Apache License 2.0. [AndroidX source and license](https://android.googlesource.com/platform/frameworks/support/+/androidx-main/LICENSE.txt)
+- FFmpeg is an optional development test tool. The Android and Windows packages use platform codecs and contain no FFmpeg binary. [FFmpeg licensing](https://ffmpeg.org/legal.html)
+
+The LensLink source ZIP includes the corresponding modified virtual camera source and build scripts for the Windows release.

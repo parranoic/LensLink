@@ -1,0 +1,11 @@
+<resources>
+    <color name="background">#111315</color>
+    <color name="surface">#191C1F</color>
+    <color name="raised">#222629</color>
+    <color name="outline">#30363A</color>
+    <color name="foreground">#F1F3F5</color>
+    <color name="muted">#A9B2B7</color>
+    <color name="accent">#55C9D8</color>
+    <color name="live">#56C98D</color>
+    <color name="issue">#E6AE5F</color>
+</resources>

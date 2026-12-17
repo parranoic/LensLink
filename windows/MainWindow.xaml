@@ -1,0 +1,179 @@
+<Window x:Class="LensLink.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:LensLink" Title="LensLink" Width="1100" Height="720"
+        MinWidth="830" MinHeight="600" WindowStartupLocation="CenterScreen" UseLayoutRounding="True"
+        Icon="Assets/LensLink.ico"
+        Background="{DynamicResource ApplicationBackgroundBrush}" Foreground="{DynamicResource TextFillColorPrimaryBrush}"
+        FontFamily="Segoe UI Variable, Segoe UI" FontSize="14">
+    <Grid x:Name="Layout" Margin="24,16,24,14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="50"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="42"/>
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="16"/>
+            <ColumnDefinition Width="312"/>
+        </Grid.ColumnDefinitions>
+        <DockPanel x:Name="TopBar" Grid.ColumnSpan="3" LastChildFill="False" Margin="0,0,0,12">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <Border Background="{DynamicResource ControlFillColorSecondaryBrush}" CornerRadius="9" Width="34" Height="34">
+                    <Path Data="{StaticResource CameraIcon}" Fill="{StaticResource LensLinkMarkBrush}" Width="21" Height="19" Stretch="Uniform"/>
+                </Border>
+                <TextBlock Text="LensLink Camera" Margin="11,0,0,0" FontSize="19" FontWeight="SemiBold" VerticalAlignment="Center"/>
+            </StackPanel>
+            <Button DockPanel.Dock="Right" Content="Settings" Click="OpenSettings" Margin="12,0,0,0"/>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <Ellipse Width="8" Height="8" Margin="0,0,8,0">
+                    <Ellipse.Style>
+                        <Style TargetType="Ellipse">
+                            <Setter Property="Fill" Value="{DynamicResource TextFillColorSecondaryBrush}"/>
+                            <Style.Triggers><DataTrigger Binding="{Binding Connected}" Value="True">
+                                <Setter Property="Fill" Value="{DynamicResource SystemFillColorSuccessBrush}"/>
+                            </DataTrigger></Style.Triggers>
+                        </Style>
+                    </Ellipse.Style>
+                </Ellipse>
+                <TextBlock Text="{Binding State}" Style="{StaticResource Muted}"/>
+            </StackPanel>
+        </DockPanel>
+        <Border x:Name="VideoArea" Grid.Row="1" Background="{DynamicResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}"
+                BorderThickness="1" CornerRadius="8">
+            <DockPanel>
+                <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" BorderThickness="0,0,0,1" Padding="12,7">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                            <Button Content="Monitor ▾" Click="MonitorMenu" Margin="0,0,6,0"/>
+                            <Button x:Name="FullScreenButton" Content="Fullscreen" Click="Fullscreen"
+                                    AutomationProperties.Name="Toggle fullscreen preview"/>
+                        </StackPanel>
+                        <TextBlock Text="CAMERA PREVIEW" Style="{StaticResource SectionLabel}" VerticalAlignment="Center"
+                                   TextTrimming="CharacterEllipsis" Margin="0,0,8,0"/>
+                    </DockPanel>
+                </Border>
+                <Grid ClipToBounds="True">
+                    <Grid.Style>
+                        <Style TargetType="Grid">
+                            <Setter Property="Background" Value="{DynamicResource ApplicationBackgroundBrush}"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding HasVideo}" Value="True">
+                                    <Setter Property="Background" Value="#0C0E10"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Grid.Style>
+                <Image Source="{Binding Preview}" Visibility="{Binding HasVideo, Converter={StaticResource VisibleIf}}" Stretch="Uniform"
+                       MouseLeftButtonUp="PreviewFocus" RenderOptions.BitmapScalingMode="LowQuality"/>
+                <local:PreviewGuides x:Name="Guides" IsHitTestVisible="False"/>
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="340">
+                    <StackPanel.Style>
+                        <Style TargetType="StackPanel">
+                            <Setter Property="Visibility" Value="Visible"/>
+                            <Style.Triggers><DataTrigger Binding="{Binding HasVideo}" Value="True">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                            </DataTrigger></Style.Triggers>
+                        </Style>
+                    </StackPanel.Style>
+                    <Border Background="{DynamicResource ControlFillColorDefaultBrush}"
+                            BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" BorderThickness="1"
+                            Width="56" Height="56" CornerRadius="16">
+                        <Path Data="{StaticResource CameraIcon}" Fill="{DynamicResource TextFillColorSecondaryBrush}"
+                              Width="27" Height="24" Stretch="Uniform"/>
+                    </Border>
+                    <TextBlock Text="{Binding State}" FontSize="21" FontWeight="SemiBold" Margin="0,17,0,8" TextAlignment="Center"/>
+                    <TextBlock Text="Start streaming in LensLink on your phone, then choose it from the device list." TextAlignment="Center"
+                               TextWrapping="Wrap" Style="{StaticResource Muted}" Margin="12,0"/>
+                </StackPanel>
+                <Border VerticalAlignment="Bottom" HorizontalAlignment="Left" Margin="12" CornerRadius="6" Background="#E8191C1F" Padding="9,5"
+                        IsHitTestVisible="False"
+                        Visibility="{Binding HasVideo, Converter={StaticResource VisibleIf}}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="● LIVE" Foreground="#56C98D" FontSize="12"
+                                   FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,10,0"
+                                   Visibility="{Binding Connected, Converter={StaticResource VisibleIf}}"/>
+                        <TextBlock Text="{Binding Resolution}" Foreground="#F1F3F5"/>
+                        <TextBlock Text="{Binding Fps}" Margin="9,0,0,0" Foreground="#A9B2B7"/>
+                    </StackPanel>
+                </Border>
+                </Grid>
+            </DockPanel>
+        </Border>
+        <Border x:Name="Sidebar" Grid.Row="1" Grid.Column="2" CornerRadius="8" Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" BorderThickness="1">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="16">
+                    <TextBlock Text="CAMERA" Style="{StaticResource SectionLabel}" Margin="0,0,0,8"/>
+                    <Border Background="{DynamicResource ControlFillColorDefaultBrush}" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" BorderThickness="1"
+                            CornerRadius="6" Padding="10">
+                        <DockPanel>
+                            <Path DockPanel.Dock="Left" Data="{StaticResource CameraIcon}" Fill="{StaticResource LensLinkMarkBrush}"
+                                  Width="17" Height="16" Stretch="Uniform" Margin="0,0,10,0"/>
+                            <StackPanel>
+                                <TextBlock Text="{Binding DeviceName}" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock Text="{Binding DeviceAddress}" Style="{StaticResource Muted}" TextTrimming="CharacterEllipsis"/>
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                    <TextBlock Text="VIRTUAL CAMERA" Style="{StaticResource SectionLabel}" Margin="0,16,0,0"/>
+                    <TextBlock Text="{Binding CameraStatus}" Style="{StaticResource Muted}" Margin="0,4,0,8" TextWrapping="Wrap"/>
+                    <Button Content="{Binding CameraAction}" Click="SetupCamera" HorizontalAlignment="Left">
+                        <Button.Style><Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                            <Style.Triggers><DataTrigger Binding="{Binding SettingUpCamera}" Value="True">
+                                <Setter Property="IsEnabled" Value="False"/>
+                            </DataTrigger></Style.Triggers>
+                        </Style></Button.Style>
+                    </Button>
+                    <TextBlock Text="CONNECT A PHONE" Style="{StaticResource SectionLabel}" Margin="0,16,0,8"/>
+                    <ListBox ItemsSource="{Binding Phones}" SelectedItem="{Binding SelectedPhone}" Background="{DynamicResource ApplicationBackgroundBrush}"
+                             BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" Height="72" AutomationProperties.Name="Discovered phones"
+                             MouseDoubleClick="ConnectSelected"/>
+                    <DockPanel Margin="0,8,0,8">
+                        <Button Content="Use IP" DockPanel.Dock="Right" Click="ConnectAddress" Margin="6,0,0,0"/>
+                        <TextBox Text="{Binding AddressEntry, UpdateSourceTrigger=PropertyChanged}" KeyDown="IpKey"
+                                 AutomationProperties.Name="Phone IPv4 address" ToolTip="Enter the IPv4 address displayed on your phone"/>
+                    </DockPanel>
+                    <Button Style="{StaticResource PrimaryButton}" Content="{Binding LinkAction}" Click="ConnectSelected"/>
+                    <Separator Background="{DynamicResource ControlStrokeColorDefaultBrush}" Margin="0,15,0,12"/>
+                    <TextBlock Text="PHONE CONTROLS" Style="{StaticResource SectionLabel}" Margin="0,0,0,8"/>
+                    <UniformGrid Columns="2" IsEnabled="{Binding Connected}">
+                        <Button Content="Switch camera" Click="SwitchCamera" Margin="0,0,4,6"/>
+                        <Button Content="Rotate 90°" Click="Rotate" Margin="4,0,0,6"/>
+                        <Button Content="Black screen" Click="BlackScreen" Margin="0,0,4,0"/>
+                        <CheckBox Content="Mirror video" IsChecked="{Binding Mirror}" VerticalAlignment="Center" Margin="7,0,0,0"/>
+                    </UniformGrid>
+                    <Separator Background="{DynamicResource ControlStrokeColorDefaultBrush}" Margin="0,15,0,12"/>
+                    <Expander Header="Camera controls" Foreground="{DynamicResource TextFillColorPrimaryBrush}">
+                        <ContentControl x:Name="ProControls" Margin="0,8,0,0"/>
+                    </Expander>
+                    <TextBlock Text="{Binding Information}" Foreground="{DynamicResource SystemFillColorCautionBrush}" TextWrapping="Wrap" Margin="0,9,0,0"/>
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+        <UniformGrid x:Name="Bottom" Grid.Row="2" Grid.ColumnSpan="3" Rows="1" Margin="0,8,0,0">
+            <StackPanel>
+                <TextBlock Text="RESOLUTION" Style="{StaticResource SectionLabel}"/>
+                <TextBlock Text="{Binding Resolution}"/>
+            </StackPanel>
+            <StackPanel>
+                <TextBlock Text="FRAME RATE" Style="{StaticResource SectionLabel}"/>
+                <TextBlock Text="{Binding Fps}"/>
+            </StackPanel>
+            <StackPanel>
+                <TextBlock Text="BITRATE" Style="{StaticResource SectionLabel}"/>
+                <TextBlock Text="{Binding Bitrate}"/>
+            </StackPanel>
+            <StackPanel ToolTip="Network round-trip time">
+                <TextBlock Text="LATENCY" Style="{StaticResource SectionLabel}"/>
+                <TextBlock Text="{Binding Rtt}"/>
+            </StackPanel>
+            <StackPanel>
+                <TextBlock Text="DECODER" Style="{StaticResource SectionLabel}"/>
+                <TextBlock Text="{Binding Decoder}"/>
+            </StackPanel>
+            <StackPanel>
+                <TextBlock Text="DROPPED FRAMES" Style="{StaticResource SectionLabel}"/>
+                <TextBlock Text="{Binding DroppedFrames}"/>
+            </StackPanel>
+        </UniformGrid>
+    </Grid>
+</Window>

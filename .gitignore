@@ -1,0 +1,15 @@
+/.tools/
+/.build/
+/.checkpoints/
+/diagnostics/
+**/.gradle/
+**/.kotlin/
+**/.idea/
+**/build/
+**/bin/
+**/obj/
+android/local.properties
+*.jks
+*.p12
+*.keystore
+/releases/*
