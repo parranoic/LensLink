@@ -7,8 +7,8 @@ android {
         applicationId = "org.lenslink.camera"
         minSdk = 26
         targetSdk = 35
-        versionCode = 5
-        versionName = "2.0.3"
+        versionCode = 6
+        versionName = "2.0.4"
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

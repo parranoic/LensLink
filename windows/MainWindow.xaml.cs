@@ -19,6 +19,8 @@ public partial class MainWindow : Window
     private readonly Forms.NotifyIcon tray = new();
     private readonly Forms.ToolStripMenuItem trayLink = new("Connect");
     private readonly DispatcherTimer timer;
+    private readonly GridLength sidebarWidth;
+    private readonly double sidebarMinWidth;
     private Icon? trayIcon;
     private bool fullscreen;
     private bool closing;
@@ -29,6 +31,8 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        sidebarWidth = SidebarColumn.Width;
+        sidebarMinWidth = SidebarColumn.MinWidth;
         model = new MainViewModel(Dispatcher) { VerifyPairing = Pairing };
         DataContext = model;
         ProControls.Content = new CameraControlsPanel(model);
@@ -166,7 +170,8 @@ public partial class MainWindow : Window
         Layout.RowDefinitions[0].Height = new GridLength(fullscreen ? 0 : 50);
         Layout.RowDefinitions[2].Height = new GridLength(fullscreen ? 0 : 42);
         Layout.ColumnDefinitions[1].Width = new GridLength(fullscreen ? 0 : 16);
-        Layout.ColumnDefinitions[2].Width = new GridLength(fullscreen ? 0 : 312);
+        SidebarColumn.MinWidth = fullscreen ? 0 : sidebarMinWidth;
+        SidebarColumn.Width = fullscreen ? new GridLength(0) : sidebarWidth;
         FullScreenButton.Content = fullscreen ? "Exit fullscreen" : "Fullscreen";
     }
 

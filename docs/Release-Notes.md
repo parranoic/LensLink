@@ -1,5 +1,10 @@
 # LensLink v2
 
+## 2.0.4
+
+- The Windows sidebar widens with the window. The device list grows with its contents and has a compact empty state.
+- The Android APK has the matching release version so it remains available through the update checker.
+
 ## 2.0.3
 
 - Windows finds phones automatically on the local network. **Scan** refreshes the list immediately, and **Use IP** is still available.

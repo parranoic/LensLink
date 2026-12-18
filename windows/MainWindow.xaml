@@ -11,9 +11,9 @@
             <RowDefinition Height="42"/>
         </Grid.RowDefinitions>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="7*"/>
             <ColumnDefinition Width="16"/>
-            <ColumnDefinition Width="312"/>
+            <ColumnDefinition x:Name="SidebarColumn" Width="3*" MinWidth="272" MaxWidth="520"/>
         </Grid.ColumnDefinitions>
         <DockPanel x:Name="TopBar" Grid.ColumnSpan="3" LastChildFill="False" Margin="0,0,0,12">
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
@@ -103,7 +103,7 @@
         </Border>
         <Border x:Name="Sidebar" Grid.Row="1" Grid.Column="2" CornerRadius="8" Background="{DynamicResource CardBackgroundFillColorDefaultBrush}"
                 BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" BorderThickness="1">
-            <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
                 <StackPanel Margin="16">
                     <TextBlock Text="CAMERA" Style="{StaticResource SectionLabel}" Margin="0,0,0,8"/>
                     <Border Background="{DynamicResource ControlFillColorDefaultBrush}" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" BorderThickness="1"
@@ -140,22 +140,36 @@
                                 ToolTip="Find phones with LensLink streaming enabled on the same local network."/>
                         <TextBlock Text="CONNECT A PHONE" Style="{StaticResource SectionLabel}" VerticalAlignment="Center"/>
                     </DockPanel>
-                    <ListBox x:Name="DiscoveredPhones" ItemsSource="{Binding Phones}" SelectedItem="{Binding SelectedPhone}"
-                             Background="{DynamicResource ApplicationBackgroundBrush}"
-                             BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" Height="72" AutomationProperties.Name="Discovered phones"
-                             MouseDoubleClick="ConnectDiscovered"/>
-                    <TextBlock Text="Start streaming on a phone on the same Wi-Fi." TextWrapping="Wrap" Margin="0,6,0,0">
-                        <TextBlock.Style>
-                            <Style TargetType="TextBlock" BasedOn="{StaticResource Muted}">
-                                <Setter Property="Visibility" Value="Collapsed"/>
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding HasItems, ElementName=DiscoveredPhones}" Value="False">
-                                        <Setter Property="Visibility" Value="Visible"/>
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </TextBlock.Style>
-                    </TextBlock>
+                    <Border Background="{DynamicResource ApplicationBackgroundBrush}"
+                            BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="6">
+                        <Grid>
+                            <ListBox x:Name="DiscoveredPhones" ItemsSource="{Binding Phones}" SelectedItem="{Binding SelectedPhone}"
+                                     Background="Transparent" BorderThickness="0" MinHeight="44" MaxHeight="152" Padding="4"
+                                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                     AutomationProperties.Name="Discovered phones" MouseDoubleClick="ConnectDiscovered">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <DockPanel>
+                                            <TextBlock DockPanel.Dock="Right" Text="{Binding Address}" Style="{StaticResource Muted}" Margin="8,0,0,0"/>
+                                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                            <TextBlock Text="No phones found" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock" BasedOn="{StaticResource Muted}">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding HasItems, ElementName=DiscoveredPhones}" Value="False">
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </Grid>
+                    </Border>
                     <Button x:Name="ConnectionButton" Content="{Binding LinkAction}" Click="ConnectSelected" IsEnabled="{Binding CanConnectSelected}"
                             Margin="0,8,0,0" ToolTipService.ShowOnDisabled="True">
                         <Button.Style>
